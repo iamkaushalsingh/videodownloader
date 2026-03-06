@@ -1,0 +1,1714 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>VideoVault</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --bg: #07090e;
+        --surf: #0d1017;
+        --card: #121720;
+        --card2: #171e2b;
+        --border: #1c2535;
+        --border2: #263044;
+        --accent: #00d4ff;
+        --accent2: #ff4060;
+        --purple: #7c3aed;
+        --green: #10b981;
+        --gold: #f59e0b;
+        --text: #e2e8f0;
+        --sub: #64748b;
+        --sub2: #8899aa;
+        --mono: "JetBrains Mono", monospace;
+        --sans: "Syne", sans-serif;
+        --r: 14px;
+      }
+      html {
+        font-size: 15px;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* BG */
+      .bg-grid {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(rgba(0, 212, 255, 0.025) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 212, 255, 0.025) 1px, transparent 1px);
+        background-size: 52px 52px;
+      }
+      .glow {
+        position: fixed;
+        z-index: 0;
+        pointer-events: none;
+        border-radius: 50%;
+        filter: blur(130px);
+        opacity: 0.1;
+      }
+      .g1 {
+        width: 500px;
+        height: 500px;
+        background: var(--accent);
+        top: -180px;
+        left: -120px;
+      }
+      .g2 {
+        width: 500px;
+        height: 500px;
+        background: var(--purple);
+        bottom: -180px;
+        right: -120px;
+      }
+
+      /* Layout */
+      .wrap {
+        position: relative;
+        z-index: 1;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 0 20px 80px;
+      }
+
+      /* Header */
+      header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 32px 0 36px;
+        animation: fadeDown 0.5s ease both;
+      }
+      .logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--accent), var(--purple));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        box-shadow: 0 0 28px rgba(0, 212, 255, 0.25);
+      }
+      .logo-text h1 {
+        font-size: 1.65rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        background: linear-gradient(90deg, #fff 50%, var(--accent));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .logo-text p {
+        font-family: var(--mono);
+        font-size: 0.67rem;
+        color: var(--sub);
+        letter-spacing: 0.06em;
+        margin-top: 2px;
+      }
+
+      /* Cards */
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 22px 24px;
+        margin-bottom: 14px;
+        transition: border-color 0.2s;
+      }
+      .card:hover {
+        border-color: var(--border2);
+      }
+      .card-label {
+        font-family: var(--mono);
+        font-size: 0.62rem;
+        color: var(--accent);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+      }
+
+      /* URL Row */
+      .url-row {
+        display: flex;
+        gap: 8px;
+      }
+      .url-input {
+        flex: 1;
+        background: var(--surf);
+        border: 1px solid var(--border2);
+        border-radius: 10px;
+        color: var(--text);
+        font-family: var(--mono);
+        font-size: 0.83rem;
+        padding: 12px 15px;
+        outline: none;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
+      }
+      .url-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+      }
+      .url-input::placeholder {
+        color: var(--sub);
+      }
+
+      /* Buttons */
+      .btn {
+        border: none;
+        cursor: pointer;
+        font-family: var(--sans);
+        font-weight: 700;
+        border-radius: 10px;
+        transition: all 0.17s;
+        white-space: nowrap;
+        padding: 12px 18px;
+        font-size: 0.82rem;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #000;
+      }
+      .btn-primary:hover {
+        background: #33ddff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 18px rgba(0, 212, 255, 0.3);
+      }
+      .btn-ghost {
+        background: var(--border);
+        color: var(--sub2);
+      }
+      .btn-ghost:hover {
+        background: var(--border2);
+        color: var(--text);
+      }
+      .btn-danger {
+        background: var(--accent2);
+        color: #fff;
+      }
+      .btn-danger:hover {
+        opacity: 0.85;
+      }
+      .btn-success {
+        background: var(--green);
+        color: #000;
+        padding: 13px 28px;
+        font-size: 0.88rem;
+      }
+      .btn-success:hover {
+        background: #34d399;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 18px rgba(16, 185, 129, 0.3);
+      }
+      .btn-purple {
+        background: var(--purple);
+        color: #fff;
+      }
+      .btn-purple:hover {
+        background: #8b5cf6;
+        transform: translateY(-1px);
+      }
+      .btn-sm {
+        padding: 7px 13px;
+        font-size: 0.75rem;
+        border-radius: 8px;
+      }
+      .btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+        transform: none !important;
+        box-shadow: none !important;
+      }
+
+      /* Options Grid */
+      .opt-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      @media (max-width: 560px) {
+        .opt-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .opt-group label {
+        display: block;
+        font-family: var(--mono);
+        font-size: 0.65rem;
+        color: var(--sub);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+      select {
+        width: 100%;
+        background: var(--surf);
+        border: 1px solid var(--border2);
+        border-radius: 9px;
+        color: var(--text);
+        font-family: var(--mono);
+        font-size: 0.8rem;
+        padding: 10px 13px;
+        outline: none;
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 12px center;
+        transition: border-color 0.2s;
+      }
+      select:focus {
+        border-color: var(--accent);
+      }
+
+      /* Mode Tabs */
+      .mode-tabs {
+        display: flex;
+        gap: 5px;
+      }
+      .mode-tab {
+        flex: 1;
+        padding: 9px;
+        border: 1px solid var(--border2);
+        border-radius: 9px;
+        background: var(--surf);
+        color: var(--sub);
+        font-family: var(--sans);
+        font-weight: 700;
+        font-size: 0.77rem;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.17s;
+      }
+      .mode-tab:hover {
+        color: var(--text);
+      }
+      .mode-tab.active {
+        background: rgba(0, 212, 255, 0.1);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* Dir input */
+      .dir-row {
+        display: flex;
+        gap: 7px;
+      }
+      .dir-input {
+        flex: 1;
+        background: var(--surf);
+        border: 1px solid var(--border2);
+        border-radius: 9px;
+        color: var(--sub2);
+        font-family: var(--mono);
+        font-size: 0.76rem;
+        padding: 10px 13px;
+        outline: none;
+      }
+
+      /* ── Single Video Preview ── */
+      #video-preview {
+        display: none;
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+        animation: fadeUp 0.3s ease both;
+      }
+      #video-preview.show {
+        display: flex;
+        gap: 16px;
+      }
+      .thumb-box {
+        width: 140px;
+        height: 80px;
+        flex-shrink: 0;
+        border-radius: 9px;
+        overflow: hidden;
+        background: var(--surf);
+        border: 1px solid var(--border);
+      }
+      .thumb-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .vmeta h3 {
+        font-size: 0.92rem;
+        font-weight: 700;
+        line-height: 1.35;
+        margin-bottom: 6px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .tags {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .tag {
+        font-family: var(--mono);
+        font-size: 0.65rem;
+        color: var(--sub);
+        background: var(--surf);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        padding: 2px 7px;
+      }
+      .tag.hi {
+        color: var(--accent);
+        border-color: rgba(0, 212, 255, 0.25);
+      }
+
+      /* ── Format Pills ── */
+      #fmt-section {
+        display: none;
+      }
+      #fmt-section.show {
+        display: block;
+      }
+      .fmt-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+        gap: 7px;
+        max-height: 220px;
+        overflow-y: auto;
+        padding-right: 3px;
+      }
+      .fmt-grid::-webkit-scrollbar {
+        width: 3px;
+      }
+      .fmt-grid::-webkit-scrollbar-thumb {
+        background: var(--border2);
+        border-radius: 3px;
+      }
+      .fmt-item {
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 9px 12px;
+        cursor: pointer;
+        background: var(--surf);
+        transition: all 0.15s;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .fmt-item:hover {
+        border-color: var(--border2);
+        background: var(--card);
+      }
+      .fmt-item.selected {
+        border-color: var(--accent);
+        background: rgba(0, 212, 255, 0.07);
+      }
+      .fmt-badge {
+        font-family: var(--mono);
+        font-size: 0.58rem;
+        padding: 2px 5px;
+        border-radius: 4px;
+        font-weight: 500;
+        flex-shrink: 0;
+      }
+      .bva {
+        background: rgba(0, 212, 255, 0.15);
+        color: var(--accent);
+      }
+      .bv {
+        background: rgba(245, 158, 11, 0.15);
+        color: var(--gold);
+      }
+      .ba {
+        background: rgba(16, 185, 129, 0.15);
+        color: var(--green);
+      }
+      .fmt-res {
+        font-weight: 700;
+        font-size: 0.83rem;
+      }
+      .fmt-meta {
+        font-family: var(--mono);
+        font-size: 0.62rem;
+        color: var(--sub);
+        margin-top: 1px;
+      }
+
+      /* ════════════════════════════════
+   PLAYLIST SECTION
+════════════════════════════════ */
+      #playlist-section {
+        display: none;
+      }
+      #playlist-section.show {
+        display: block;
+      }
+
+      .pl-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 0 12px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .pl-title-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .pl-icon {
+        font-size: 1.3rem;
+      }
+      .pl-name {
+        font-size: 1rem;
+        font-weight: 700;
+      }
+      .pl-count-badge {
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        background: rgba(124, 58, 237, 0.15);
+        color: var(--purple);
+        border: 1px solid rgba(124, 58, 237, 0.3);
+        border-radius: 6px;
+        padding: 2px 9px;
+      }
+
+      /* Toolbar */
+      .pl-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding: 10px 0 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      .pl-toolbar .sep {
+        width: 1px;
+        height: 20px;
+        background: var(--border2);
+      }
+      .select-count {
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        color: var(--sub2);
+        margin-left: auto;
+      }
+
+      /* Video Grid */
+      .pl-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 10px;
+        max-height: 480px;
+        overflow-y: auto;
+        padding: 2px 2px 2px 0;
+      }
+      .pl-grid::-webkit-scrollbar {
+        width: 4px;
+      }
+      .pl-grid::-webkit-scrollbar-thumb {
+        background: var(--border2);
+        border-radius: 4px;
+      }
+
+      /* Video Card */
+      .vi-card {
+        background: var(--card2);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: all 0.17s;
+        position: relative;
+        user-select: none;
+      }
+      .vi-card:hover {
+        border-color: var(--border2);
+        transform: translateY(-1px);
+      }
+      .vi-card.selected {
+        border-color: var(--accent);
+        background: rgba(0, 212, 255, 0.05);
+      }
+      .vi-card.selected .vi-check {
+        background: var(--accent);
+        border-color: var(--accent);
+      }
+      .vi-card.selected .vi-check::after {
+        display: block;
+      }
+
+      /* Checkbox overlay */
+      .vi-check {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        border: 2px solid var(--border2);
+        background: rgba(7, 9, 14, 0.7);
+        backdrop-filter: blur(4px);
+        transition: all 0.15s;
+        z-index: 2;
+      }
+      .vi-check::after {
+        content: "✓";
+        display: none;
+        position: absolute;
+        inset: 0;
+        font-size: 0.7rem;
+        color: #000;
+        font-weight: 900;
+        text-align: center;
+        line-height: 16px;
+      }
+
+      /* Download single btn */
+      .vi-dl-btn {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        z-index: 2;
+        background: rgba(7, 9, 14, 0.75);
+        backdrop-filter: blur(4px);
+        border: 1px solid var(--border2);
+        border-radius: 7px;
+        color: var(--sub2);
+        font-size: 0.7rem;
+        font-family: var(--sans);
+        font-weight: 700;
+        padding: 4px 9px;
+        cursor: pointer;
+        opacity: 0;
+        transition: all 0.15s;
+      }
+      .vi-card:hover .vi-dl-btn {
+        opacity: 1;
+      }
+      .vi-dl-btn:hover {
+        background: var(--green);
+        color: #000;
+        border-color: var(--green);
+      }
+
+      .vi-thumb {
+        width: 100%;
+        aspect-ratio: 16/9;
+        object-fit: cover;
+        background: var(--surf);
+        display: block;
+      }
+      .vi-thumb-placeholder {
+        width: 100%;
+        aspect-ratio: 16/9;
+        background: var(--surf);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+      }
+      .vi-info {
+        padding: 9px 10px 10px;
+      }
+      .vi-num {
+        font-family: var(--mono);
+        font-size: 0.6rem;
+        color: var(--sub);
+        margin-bottom: 3px;
+      }
+      .vi-title {
+        font-size: 0.8rem;
+        font-weight: 700;
+        line-height: 1.35;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .vi-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 5px;
+      }
+      .vi-dur {
+        font-family: var(--mono);
+        font-size: 0.65rem;
+        color: var(--sub);
+      }
+      .vi-ch {
+        font-family: var(--mono);
+        font-size: 0.6rem;
+        color: var(--sub);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 140px;
+      }
+
+      /* Download Action Row */
+      .dl-action-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 0 0;
+        flex-wrap: wrap;
+      }
+      .dl-action-row .spacer {
+        flex: 1;
+      }
+
+      /* ── Progress ── */
+      #progress-section {
+        display: none;
+        margin-top: 14px;
+      }
+      #progress-section.show {
+        display: block;
+      }
+      .prog-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+      .prog-label {
+        font-weight: 700;
+        font-size: 0.88rem;
+      }
+      .prog-pct {
+        font-family: var(--mono);
+        font-size: 1.2rem;
+        font-weight: 500;
+        color: var(--accent);
+      }
+      .prog-track {
+        height: 5px;
+        background: var(--surf);
+        border-radius: 999px;
+        overflow: hidden;
+        margin-bottom: 8px;
+      }
+      .prog-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--purple), var(--accent));
+        transition: width 0.35s ease;
+        box-shadow: 0 0 10px rgba(0, 212, 255, 0.4);
+      }
+      .prog-stats {
+        display: flex;
+        gap: 18px;
+        font-family: var(--mono);
+        font-size: 0.7rem;
+        color: var(--sub);
+        margin-bottom: 12px;
+      }
+      .prog-stats span {
+        color: var(--text);
+      }
+      .prog-counts {
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        color: var(--purple);
+      }
+      .log-box {
+        background: var(--surf);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 10px 13px;
+        font-family: var(--mono);
+        font-size: 0.7rem;
+        color: #4a8ea4;
+        line-height: 1.8;
+        max-height: 130px;
+        overflow-y: auto;
+      }
+      .log-box::-webkit-scrollbar {
+        width: 3px;
+      }
+      .log-box::-webkit-scrollbar-thumb {
+        background: var(--border2);
+      }
+      .ll-ok {
+        color: var(--green);
+      }
+      .ll-err {
+        color: var(--accent2);
+      }
+      .ll-info {
+        color: var(--accent);
+      }
+
+      /* Done Banner */
+      #done-banner {
+        display: none;
+        text-align: center;
+        padding: 26px;
+        border-radius: var(--r);
+        background: linear-gradient(
+          135deg,
+          rgba(16, 185, 129, 0.08),
+          rgba(0, 212, 255, 0.06)
+        );
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        margin-top: 14px;
+        animation: fadeUp 0.4s ease both;
+      }
+      #done-banner.show {
+        display: block;
+      }
+      .done-icon {
+        font-size: 2.5rem;
+        margin-bottom: 7px;
+      }
+      .done-title {
+        font-size: 1.1rem;
+        font-weight: 800;
+        margin-bottom: 3px;
+      }
+      .done-sub {
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        color: var(--sub);
+      }
+
+      /* Toast */
+      #toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: var(--card2);
+        border: 1px solid var(--border2);
+        border-radius: 11px;
+        padding: 11px 16px;
+        font-size: 0.8rem;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+        transform: translateY(16px);
+        opacity: 0;
+        transition: all 0.28s;
+        z-index: 999;
+        max-width: 280px;
+      }
+      #toast.show {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      /* Spinner */
+      .spin {
+        display: inline-block;
+        width: 13px;
+        height: 13px;
+        border: 2px solid rgba(0, 0, 0, 0.25);
+        border-top-color: #000;
+        border-radius: 50%;
+        animation: spin 0.65s linear infinite;
+        margin-right: 5px;
+        vertical-align: middle;
+      }
+      .spin-w {
+        border-color: rgba(255, 255, 255, 0.2);
+        border-top-color: #fff;
+      }
+
+      /* Anims */
+      @keyframes fadeDown {
+        from {
+          opacity: 0;
+          transform: translateY(-14px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Subfolder UI */
+      .subfolder-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+        flex-wrap: wrap;
+      }
+      .subfolder-toggle {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        cursor: pointer;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        color: var(--sub2);
+        background: var(--surf);
+        border: 1px solid var(--border2);
+        border-radius: 7px;
+        padding: 5px 10px;
+        transition: all 0.15s;
+        user-select: none;
+      }
+      .subfolder-toggle:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      .subfolder-toggle.active {
+        color: var(--accent);
+        border-color: var(--accent);
+        background: rgba(0, 212, 255, 0.07);
+      }
+      .subfolder-input-wrap-inner {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .path-sep {
+        font-family: var(--mono);
+        font-size: 0.85rem;
+        color: var(--sub);
+        font-weight: 700;
+      }
+      .subfolder-input {
+        width: 220px !important;
+        padding: 5px 10px !important;
+        font-size: 0.76rem !important;
+      }
+      .path-preview {
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        color: var(--green);
+        margin-top: 6px;
+        padding: 5px 10px;
+        background: rgba(16, 185, 129, 0.07);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        border-radius: 6px;
+        word-break: break-all;
+      }
+
+      .prog-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      .btn-danger.btn-sm {
+        background: var(--accent2);
+        color: #fff;
+        animation: pulse-red 1.5s ease infinite;
+      }
+      @keyframes pulse-red {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(255, 64, 96, 0.4);
+        }
+        50% {
+          box-shadow: 0 0 0 6px rgba(255, 64, 96, 0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-grid"></div>
+    <div class="glow g1"></div>
+    <div class="glow g2"></div>
+
+    <div class="wrap">
+      <!-- Header -->
+      <header>
+        <div class="logo">▶</div>
+        <div class="logo-text">
+          <h1>VideoVault</h1>
+          <p>UNIVERSAL DOWNLOADER · 1000+ SITES</p>
+        </div>
+      </header>
+
+      <!-- ① URL Card -->
+      <div class="card" style="animation: fadeUp 0.4s 0.05s ease both">
+        <div class="card-label">01 · URL</div>
+        <div class="url-row">
+          <input
+            id="url-input"
+            class="url-input"
+            placeholder="Paste video or playlist URL…"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button class="btn btn-ghost" onclick="pasteUrl()">Paste</button>
+          <button class="btn btn-primary" id="fetch-btn" onclick="fetchInfo()">
+            Fetch Info
+          </button>
+        </div>
+
+        <!-- Single video preview -->
+        <div id="video-preview">
+          <div class="thumb-box"><img id="vp-img" src="" alt="" /></div>
+          <div class="vmeta">
+            <h3 id="vp-title"></h3>
+            <div class="tags">
+              <span class="tag hi" id="vp-dur"></span>
+              <span class="tag" id="vp-up"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ② Options Card -->
+      <div class="card" style="animation: fadeUp 0.4s 0.1s ease both">
+        <div class="card-label">02 · Options</div>
+        <div class="opt-grid">
+          <div class="opt-group">
+            <label>Mode</label>
+            <div class="mode-tabs">
+              <div
+                class="mode-tab active"
+                data-mode="video"
+                onclick="setMode('video')"
+              >
+                🎬 Video
+              </div>
+              <div
+                class="mode-tab"
+                data-mode="audio"
+                onclick="setMode('audio')"
+              >
+                🎵 Audio
+              </div>
+              <div class="mode-tab" data-mode="best" onclick="setMode('best')">
+                ⚡ Best
+              </div>
+            </div>
+          </div>
+          <div class="opt-group" id="res-group">
+            <label>Resolution</label>
+            <select id="res-select">
+              <option value="best">Best available</option>
+              <option value="4320p">4320p · 8K</option>
+              <option value="2160p">2160p · 4K</option>
+              <option value="1440p">1440p · 2K</option>
+              <option value="1080p">1080p · Full HD</option>
+              <option value="720p">720p · HD</option>
+              <option value="480p">480p · SD</option>
+              <option value="360p">360p</option>
+              <option value="240p">240p</option>
+              <option value="144p">144p</option>
+              <option value="worst">Worst (smallest file)</option>
+            </select>
+          </div>
+          <div class="opt-group">
+            <label>Container</label>
+            <select id="ext-select">
+              <option value="mp4">MP4</option>
+              <option value="mkv">MKV</option>
+              <option value="webm">WebM</option>
+              <option value="mov">MOV</option>
+              <option value="avi">AVI</option>
+            </select>
+          </div>
+          <div class="opt-group" style="grid-column: 1/-1">
+            <label>Save to</label>
+            <div class="dir-row">
+              <input
+                id="out-dir"
+                class="dir-input"
+                value="~/Downloads"
+                placeholder="~/Downloads"
+              />
+            </div>
+            <div class="subfolder-row" id="subfolder-row">
+              <div class="subfolder-toggle" onclick="toggleSubfolder()">
+                <span id="subfolder-icon">＋</span>
+                <span id="subfolder-label">Create subfolder</span>
+              </div>
+              <div id="subfolder-input-wrap" style="display: none">
+                <span class="path-sep">/</span>
+                <input
+                  id="subfolder-name"
+                  class="dir-input subfolder-input"
+                  placeholder="folder name  (e.g. TakeUForward)"
+                  oninput="updatePathPreview()"
+                />
+              </div>
+            </div>
+            <div
+              class="path-preview"
+              id="path-preview"
+              style="display: none"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ③ Formats (single video) -->
+      <div
+        class="card"
+        id="fmt-section"
+        style="animation: fadeUp 0.4s 0.15s ease both"
+      >
+        <div class="card-label">
+          03 · Available formats — click to pick a specific one
+        </div>
+        <div class="fmt-grid" id="fmt-grid"></div>
+      </div>
+
+      <!-- ④ Playlist Section -->
+      <div id="playlist-section" style="animation: fadeUp 0.4s 0.1s ease both">
+        <div class="card">
+          <!-- Playlist header -->
+          <div class="pl-header">
+            <div class="pl-title-row">
+              <span class="pl-icon">📋</span>
+              <span class="pl-name" id="pl-name">Playlist</span>
+              <span class="pl-count-badge" id="pl-badge">0 videos</span>
+            </div>
+          </div>
+
+          <!-- Toolbar -->
+          <div class="pl-toolbar">
+            <button class="btn btn-ghost btn-sm" onclick="selectAll()">
+              ☑ Select All
+            </button>
+            <button class="btn btn-ghost btn-sm" onclick="selectNone()">
+              ☐ None
+            </button>
+            <button class="btn btn-ghost btn-sm" onclick="invertSel()">
+              ⇄ Invert
+            </button>
+            <div class="sep"></div>
+            <button
+              class="btn btn-ghost btn-sm"
+              id="btn-filter-all"
+              onclick="setFilter('all')"
+              style="color: var(--accent)"
+            >
+              All
+            </button>
+            <button
+              class="btn btn-ghost btn-sm"
+              id="btn-filter-sel"
+              onclick="setFilter('selected')"
+            >
+              Selected
+            </button>
+            <button
+              class="btn btn-ghost btn-sm"
+              id="btn-filter-unsel"
+              onclick="setFilter('unselected')"
+            >
+              Unselected
+            </button>
+            <span class="select-count" id="sel-count">0 selected</span>
+          </div>
+
+          <!-- Video grid -->
+          <div class="pl-grid" id="pl-grid"></div>
+
+          <!-- Download actions -->
+          <div class="dl-action-row">
+            <button
+              class="btn btn-ghost btn-sm"
+              id="btn-dl-sel"
+              onclick="downloadSelected()"
+              disabled
+            >
+              ⬇ Download Selected (<span id="sel-num">0</span>)
+            </button>
+            <div class="spacer"></div>
+            <button class="btn btn-success" onclick="downloadAll()">
+              ⬇ Download All
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Single video download button -->
+      <div
+        id="single-dl-row"
+        style="
+          display: none;
+          justify-content: flex-end;
+          padding: 4px 0 8px;
+          gap: 10px;
+        "
+      >
+        <button class="btn btn-success" id="dl-btn" onclick="downloadSingle()">
+          ⬇ Download
+        </button>
+      </div>
+
+      <!-- Progress -->
+      <div class="card" id="progress-section">
+        <div class="prog-card-top">
+          <div class="card-label" style="margin-bottom: 0">Progress</div>
+          <button
+            class="btn btn-danger btn-sm"
+            id="cancel-btn"
+            onclick="cancelDownload()"
+            style="display: none"
+          >
+            ✕ Cancel Download
+          </button>
+        </div>
+        <div class="prog-header">
+          <span class="prog-label" id="prog-label">Downloading…</span>
+          <span class="prog-pct" id="prog-pct">0%</span>
+        </div>
+        <div class="prog-track">
+          <div class="prog-fill" id="prog-fill" style="width: 0%"></div>
+        </div>
+        <div class="prog-stats">
+          <div>Speed <span id="prog-speed">—</span></div>
+          <div>ETA <span id="prog-eta">—</span></div>
+          <div id="prog-counts-wrap" style="display: none">
+            Videos <span id="prog-counts" class="prog-counts">0/0</span>
+          </div>
+        </div>
+        <div class="log-box" id="log-box"></div>
+      </div>
+
+      <!-- Done -->
+      <div id="done-banner">
+        <div class="done-icon">✅</div>
+        <div class="done-title">Download complete!</div>
+        <div class="done-sub" id="done-sub"></div>
+      </div>
+    </div>
+    <!-- /wrap -->
+    <div id="toast"></div>
+
+    <script>
+      // ─────────────────────────────────────────────────
+      //  State
+      // ─────────────────────────────────────────────────
+      let mode = "video";
+      let selFmtId = null;
+      let jobId = null;
+      let pollTmr = null;
+      let playlistEntries = []; // full list
+      let selected = new Set();
+      let filterMode = "all"; // all | selected | unselected
+
+      // ─────────────────────────────────────────────────
+      //  Utils
+      // ─────────────────────────────────────────────────
+      function toast(msg, err = false) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.style.borderColor = err ? "var(--accent2)" : "var(--border2)";
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 3200);
+      }
+      function esc(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+      function clean(s) {
+        return (s || "").replace(/\x1b\[[0-9;]*m/g, "").trim();
+      }
+      async function pasteUrl() {
+        try {
+          document.getElementById("url-input").value =
+            await navigator.clipboard.readText();
+        } catch {
+          toast("Paste manually — clipboard access denied", true);
+        }
+      }
+
+      // ─────────────────────────────────────────────────
+      //  Mode / Options
+      // ─────────────────────────────────────────────────
+      function setMode(m) {
+        mode = m;
+        document
+          .querySelectorAll(".mode-tab")
+          .forEach((t) => t.classList.toggle("active", t.dataset.mode === m));
+        const ext = document.getElementById("ext-select");
+        const rg = document.getElementById("res-group");
+        if (m === "audio") {
+          ext.innerHTML =
+            '<option value="mp3">MP3</option><option value="m4a">M4A</option><option value="opus">Opus</option><option value="flac">FLAC</option><option value="wav">WAV</option>';
+          rg.style.opacity = ".3";
+          rg.style.pointerEvents = "none";
+        } else {
+          ext.innerHTML =
+            '<option value="mp4">MP4</option><option value="mkv">MKV</option><option value="webm">WebM</option><option value="mov">MOV</option><option value="avi">AVI</option>';
+          rg.style.opacity = "";
+          rg.style.pointerEvents = "";
+        }
+      }
+
+      // ─────────────────────────────────────────────────
+      //  Fetch Info
+      // ─────────────────────────────────────────────────
+      async function fetchInfo() {
+        const url = document.getElementById("url-input").value.trim();
+        if (!url) {
+          toast("Please enter a URL", true);
+          return;
+        }
+
+        const btn = document.getElementById("fetch-btn");
+        const isChannel = /youtube\.com\/@|youtube\.com\/channel\//i.test(url);
+        btn.innerHTML =
+          '<span class="spin"></span>' +
+          (isChannel ? "Loading channel…" : "Fetching…");
+        btn.disabled = true;
+
+        // Reset
+        hide("video-preview");
+        hide("fmt-section");
+        hide("playlist-section");
+        hide("single-dl-row");
+        hide("progress-section");
+        hide("done-banner");
+        document.getElementById("fmt-grid").innerHTML = "";
+        document.getElementById("pl-grid").innerHTML = "";
+        selFmtId = null;
+        playlistEntries = [];
+        selected.clear();
+
+        // Show a status hint for large channels
+        if (isChannel) {
+          toast(
+            "Fetching all channel videos — this may take 10–30s for large channels…",
+          );
+        }
+
+        try {
+          const r = await fetch("/api/info", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url }),
+          });
+          const d = await r.json();
+          if (d.error) throw new Error(d.error);
+
+          if (d.type === "playlist") {
+            renderPlaylist(d);
+            toast(`Loaded ${d.count} videos ✓`);
+          } else {
+            renderVideo(d);
+            toast("Info fetched ✓");
+          }
+        } catch (e) {
+          toast("Error: " + e.message, true);
+        } finally {
+          btn.innerHTML = "Fetch Info";
+          btn.disabled = false;
+        }
+      }
+
+      // ─────────────────────────────────────────────────
+      //  Single Video
+      // ─────────────────────────────────────────────────
+      function renderVideo(d) {
+        document.getElementById("vp-img").src = d.thumb || "";
+        document.getElementById("vp-title").textContent = d.title;
+        document.getElementById("vp-dur").textContent = d.duration || "";
+        document.getElementById("vp-up").textContent = d.uploader || "";
+        show("video-preview");
+
+        if (d.formats && d.formats.length) {
+          renderFormats(d.formats);
+          show("fmt-section");
+        }
+        show("single-dl-row");
+      }
+
+      function renderFormats(fmts) {
+        const grid = document.getElementById("fmt-grid");
+        grid.innerHTML = "";
+        fmts.forEach((f) => {
+          const el = document.createElement("div");
+          el.className = "fmt-item";
+          el.dataset.fmtId = f.id;
+          const bc = f.has_v && f.has_a ? "bva" : f.has_v ? "bv" : "ba";
+          const bt = f.has_v && f.has_a ? "V+A" : f.has_v ? "V" : "A";
+          el.innerHTML = `<span class="fmt-badge ${bc}">${bt}</span>
+      <div><div class="fmt-res">${esc(f.res)}</div>
+      <div class="fmt-meta">${f.ext.toUpperCase()}${f.fps ? " · " + f.fps + "fps" : ""}${f.tbr ? " · ~" + f.tbr + "k" : ""}</div></div>`;
+          el.onclick = () => {
+            document
+              .querySelectorAll(".fmt-item")
+              .forEach((i) => i.classList.remove("selected"));
+            el.classList.add("selected");
+            selFmtId = f.id;
+            if (!f.has_v) setMode("audio");
+          };
+          grid.appendChild(el);
+        });
+      }
+
+      // ─────────────────────────────────────────────────
+      //  Playlist
+      // ─────────────────────────────────────────────────
+      function renderPlaylist(d) {
+        playlistEntries = d.entries || [];
+        selected.clear();
+        document.getElementById("pl-name").textContent = d.title;
+        autoFillSubfolder(d.title);
+        document.getElementById("pl-badge").textContent = `${d.count} videos`;
+        renderPlaylistGrid();
+        updateSelCount();
+        show("playlist-section");
+      }
+
+      function renderPlaylistGrid() {
+        const grid = document.getElementById("pl-grid");
+        grid.innerHTML = "";
+        const list = playlistEntries.filter((e) => {
+          if (filterMode === "selected") return selected.has(e.index);
+          if (filterMode === "unselected") return !selected.has(e.index);
+          return true;
+        });
+        list.forEach((e) => {
+          const card = document.createElement("div");
+          card.className =
+            "vi-card" + (selected.has(e.index) ? " selected" : "");
+          card.dataset.idx = e.index;
+
+          const thumbHtml = e.thumb
+            ? `<img class="vi-thumb" src="${esc(e.thumb)}" loading="lazy" alt="" onerror="this.parentElement.innerHTML='<div class=vi-thumb-placeholder>🎬</div>'">`
+            : `<div class="vi-thumb-placeholder">🎬</div>`;
+
+          card.innerHTML = `
+      <div class="vi-check"></div>
+      <button class="vi-dl-btn" title="Download this video">⬇ Download</button>
+      ${thumbHtml}
+      <div class="vi-info">
+        <div class="vi-num">#${e.index}</div>
+        <div class="vi-title">${esc(e.title)}</div>
+        <div class="vi-meta">
+          <span class="vi-dur">${esc(e.duration || "")}</span>
+          <span class="vi-ch">${esc(e.uploader || "")}</span>
+        </div>
+      </div>`;
+
+          // Toggle selection on card click
+          card.addEventListener("click", (ev) => {
+            if (ev.target.classList.contains("vi-dl-btn")) return;
+            toggleSelect(e.index);
+          });
+          // Single download button
+          card.querySelector(".vi-dl-btn").addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            startDownloadUrls([e.url], `Downloading: ${e.title}`);
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      function toggleSelect(idx) {
+        if (selected.has(idx)) selected.delete(idx);
+        else selected.add(idx);
+        updateSelCount();
+        // Update card style without full re-render
+        const card = document.querySelector(`.vi-card[data-idx="${idx}"]`);
+        if (card) card.classList.toggle("selected", selected.has(idx));
+      }
+
+      function selectAll() {
+        playlistEntries.forEach((e) => selected.add(e.index));
+        renderPlaylistGrid();
+        updateSelCount();
+      }
+      function selectNone() {
+        selected.clear();
+        renderPlaylistGrid();
+        updateSelCount();
+      }
+      function invertSel() {
+        playlistEntries.forEach((e) =>
+          selected.has(e.index)
+            ? selected.delete(e.index)
+            : selected.add(e.index),
+        );
+        renderPlaylistGrid();
+        updateSelCount();
+      }
+
+      function setFilter(f) {
+        filterMode = f;
+        ["all", "sel", "unsel"].forEach((k) => {
+          document.getElementById("btn-filter-" + k).style.color =
+            k === f ||
+            ("selected" === f && k === "sel") ||
+            ("unselected" === f && k === "unsel")
+              ? "var(--accent)"
+              : "";
+        });
+        renderPlaylistGrid();
+      }
+
+      function updateSelCount() {
+        const n = selected.size;
+        document.getElementById("sel-count").textContent = `${n} selected`;
+        document.getElementById("sel-num").textContent = n;
+        document.getElementById("btn-dl-sel").disabled = n === 0;
+      }
+
+      function downloadAll() {
+        const urls = playlistEntries.map((e) => e.url);
+        if (!urls.length) {
+          toast("No videos loaded", true);
+          return;
+        }
+        startDownloadUrls(urls, `Downloading all ${urls.length} videos`);
+      }
+
+      function downloadSelected() {
+        const urls = playlistEntries
+          .filter((e) => selected.has(e.index))
+          .map((e) => e.url);
+        if (!urls.length) {
+          toast("No videos selected", true);
+          return;
+        }
+        startDownloadUrls(urls, `Downloading ${urls.length} selected video(s)`);
+      }
+
+      function downloadSingle() {
+        const url = document.getElementById("url-input").value.trim();
+        startDownloadUrls([url], "Downloading video");
+      }
+
+      // ─────────────────────────────────────────────────
+      //  Download engine
+      // ─────────────────────────────────────────────────
+      async function startDownloadUrls(urls, label) {
+        const fmt = selFmtId || document.getElementById("res-select").value;
+        const ext = document.getElementById("ext-select").value;
+        const outDir = getEffectiveOutDir();
+        const total = urls.length;
+
+        // Reset progress UI
+        document.getElementById("log-box").innerHTML = "";
+        document.getElementById("prog-fill").style.width = "0%";
+        document.getElementById("prog-pct").textContent = "0%";
+        document.getElementById("prog-speed").textContent = "—";
+        document.getElementById("prog-eta").textContent = "—";
+        document.getElementById("prog-label").textContent = label;
+        document.getElementById("prog-counts-wrap").style.display =
+          total > 1 ? "" : "none";
+        document.getElementById("prog-counts").textContent = `0/${total}`;
+        show("progress-section");
+        hide("done-banner");
+
+        const cancelBtn = document.getElementById("cancel-btn");
+        const dlBtn = document.getElementById("dl-btn");
+        if (cancelBtn) {
+          cancelBtn.style.display = "inline-block";
+        }
+        if (dlBtn) {
+          dlBtn.disabled = true;
+        }
+
+        try {
+          const r = await fetch("/api/download", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ urls, format: fmt, mode, ext, outDir }),
+          });
+          const d = await r.json();
+          if (d.error) throw new Error(d.error);
+          jobId = d.job_id;
+          if (pollTmr) clearInterval(pollTmr);
+          pollTmr = setInterval(pollStatus, 650);
+        } catch (e) {
+          toast("Failed: " + e.message, true);
+          if (cancelBtn) cancelBtn.style.display = "none";
+          if (dlBtn) dlBtn.disabled = false;
+        }
+      }
+
+      async function pollStatus() {
+        if (!jobId) return;
+        try {
+          const r = await fetch(`/api/status/${jobId}`);
+          const d = await r.json();
+          updateProgressUI(d);
+          if (["done", "error", "cancelled"].includes(d.status)) {
+            clearInterval(pollTmr);
+            const cancelBtn = document.getElementById("cancel-btn");
+            const dlBtn = document.getElementById("dl-btn");
+            if (cancelBtn) cancelBtn.style.display = "none";
+            if (dlBtn) dlBtn.disabled = false;
+            if (d.status === "done") {
+              const dir =
+                document.getElementById("out-dir").value || "~/Downloads";
+              document.getElementById("done-sub").textContent =
+                `Saved to: ${dir}`;
+              hide("progress-section");
+              show("done-banner");
+            } else if (d.status === "error") {
+              toast("Error: " + (d.error || "unknown"), true);
+            }
+          }
+        } catch (e) {}
+      }
+
+      function updateProgressUI(d) {
+        const pct = Math.round(d.progress || 0);
+        document.getElementById("prog-fill").style.width = pct + "%";
+        document.getElementById("prog-pct").textContent = pct + "%";
+        if (d.speed)
+          document.getElementById("prog-speed").textContent = d.speed;
+        if (d.eta) document.getElementById("prog-eta").textContent = d.eta;
+        if (d.total_count > 1)
+          document.getElementById("prog-counts").textContent =
+            `${d.done_count || 0}/${d.total_count}`;
+        const labels = {
+          starting: "Starting…",
+          downloading: "Downloading…",
+          processing: "Processing…",
+          done: "Done!",
+          error: "Error",
+          cancelled: "Cancelled",
+        };
+        document.getElementById("prog-label").textContent =
+          labels[d.status] || d.status;
+        const box = document.getElementById("log-box");
+        if (d.log && d.log.length) {
+          box.innerHTML = d.log
+            .map((l) => {
+              const c =
+                l.startsWith("✓") || l.startsWith("✅")
+                  ? "ll-ok"
+                  : l.startsWith("❌")
+                    ? "ll-err"
+                    : l.startsWith("⬇")
+                      ? "ll-info"
+                      : "";
+              return `<div class="${c}">${esc(l)}</div>`;
+            })
+            .join("");
+          box.scrollTop = box.scrollHeight;
+        }
+      }
+
+      async function cancelDownload() {
+        if (!jobId) return;
+        await fetch(`/api/cancel/${jobId}`, { method: "POST" });
+        clearInterval(pollTmr);
+        const cancelBtn = document.getElementById("cancel-btn");
+        const dlBtn = document.getElementById("dl-btn");
+        if (cancelBtn) cancelBtn.style.display = "none";
+        if (dlBtn) dlBtn.disabled = false;
+        toast("Cancelled");
+      }
+
+      // ─────────────────────────────────────────────────
+      //  Helpers
+      // ─────────────────────────────────────────────────
+      function show(id) {
+        document.getElementById(id).classList.add("show");
+      }
+      function hide(id) {
+        document.getElementById(id).classList.remove("show");
+      }
+
+      // Enter key on URL box
+      document.getElementById("url-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") fetchInfo();
+      });
+
+      // Filter buttons initial state
+      document.getElementById("btn-filter-all").style.color = "var(--accent)";
+
+      // ── Subfolder functions ────────────────────────────────────────
+      let subfolderEnabled = false;
+
+      function toggleSubfolder() {
+        subfolderEnabled = !subfolderEnabled;
+        const wrap = document.getElementById("subfolder-input-wrap");
+        const tog = document.querySelector(".subfolder-toggle");
+        const icon = document.getElementById("subfolder-icon");
+        const lbl = document.getElementById("subfolder-label");
+        const prev = document.getElementById("path-preview");
+        wrap.style.display = subfolderEnabled ? "flex" : "none";
+        tog.classList.toggle("active", subfolderEnabled);
+        icon.textContent = subfolderEnabled ? "−" : "＋";
+        lbl.textContent = subfolderEnabled
+          ? "Subfolder enabled"
+          : "Create subfolder";
+        if (!subfolderEnabled) {
+          prev.style.display = "none";
+        } else {
+          updatePathPreview();
+          document.getElementById("subfolder-name").focus();
+        }
+      }
+
+      function updatePathPreview() {
+        const base =
+          document.getElementById("out-dir").value.trim() || "~/Downloads";
+        const sub = document.getElementById("subfolder-name").value.trim();
+        const prev = document.getElementById("path-preview");
+        if (subfolderEnabled && sub) {
+          prev.style.display = "block";
+          prev.textContent = "📁 " + base + "/" + sub + "/";
+        } else {
+          prev.style.display = "none";
+        }
+      }
+
+      function getEffectiveOutDir() {
+        const base =
+          document.getElementById("out-dir").value.trim() || "~/Downloads";
+        if (subfolderEnabled) {
+          const sub = document.getElementById("subfolder-name").value.trim();
+          if (sub) return base + "/" + sub;
+        }
+        return base;
+      }
+
+      function autoFillSubfolder(title) {
+        if (!title) return;
+        const safe = title
+          .replace(/[\/\\:*?"<>|]/g, "_")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 60);
+        document.getElementById("subfolder-name").value = safe;
+        if (!subfolderEnabled) toggleSubfolder();
+        updatePathPreview();
+      }
+    </script>
+  </body>
+</html>
